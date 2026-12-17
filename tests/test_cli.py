@@ -8,6 +8,7 @@ from pathlib import Path
 from typer.testing import CliRunner
 
 import vllm_quant_bench.cli as cli_mod
+from vllm_quant_bench import __version__
 from vllm_quant_bench.cli import _sanitize_utf8, app
 
 
@@ -46,3 +47,10 @@ def test_cli_profiles_json_output() -> None:
     assert isinstance(payload["profiles"], list)
     assert len(payload["profiles"]) >= 10
     assert all("matches_host" in item and "name" in item for item in payload["profiles"])
+
+
+def test_cli_version_flag() -> None:
+    runner = CliRunner()
+    result = runner.invoke(app, ["--version"])
+    assert result.exit_code == 0
+    assert f"vllm-quant-bench {__version__}" in result.stdout

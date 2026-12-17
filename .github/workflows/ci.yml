@@ -7,7 +7,11 @@ on:
 
 jobs:
   lint-and-test:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
@@ -19,3 +23,8 @@ jobs:
         run: uv run ruff check src tests
       - name: Run pytest suite
         run: uv run pytest -v
+      - name: Smoke-test CLI commands
+        run: |
+          uv run vqb --version
+          uv run vqb doctor --json > /dev/null
+          uv run vqb profiles --json > /dev/null

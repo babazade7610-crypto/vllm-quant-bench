@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import time
 from pathlib import Path
 from typing import Annotated
@@ -13,6 +14,7 @@ import typer
 from rich.console import Console
 from rich.table import Table
 
+from vllm_quant_bench import __version__
 from vllm_quant_bench.client import parse_sse_data_line
 from vllm_quant_bench.config import BenchmarkConfig, BenchmarkReport
 from vllm_quant_bench.plotting import plot_comparison
@@ -28,10 +30,42 @@ from vllm_quant_bench.vram import query_hardware_info, recommend_hardware_tier
 
 app = typer.Typer(
     name="vqb",
-    help="Consumer-GPU benchmark suite for vLLM vs llama.cpp / Ollama.",
+    help="Cross-platform LLM serving benchmark suite for vLLM vs Ollama / llama.cpp.",
     no_args_is_help=True,
 )
 console = Console()
+
+
+def _version_callback(show: bool) -> None:
+    if show:
+        print(f"vllm-quant-bench {__version__}")
+        raise typer.Exit()
+
+
+@app.callback()
+def main(
+    version: Annotated[
+        bool,
+        typer.Option(
+            "--version",
+            "-V",
+            callback=_version_callback,
+            is_eager=True,
+            help="Show package version and exit",
+        ),
+    ] = False,
+) -> None:
+    """Cross-platform CLI for benchmarking local and OpenAI-compatible LLM servers."""
+
+
+def _default_api_key(explicit: str | None) -> str:
+    """Resolve API key from CLI option, VQB_API_KEY, OPENAI_API_KEY, or 'EMPTY'."""
+    return (
+        explicit
+        or os.environ.get("VQB_API_KEY")
+        or os.environ.get("OPENAI_API_KEY")
+        or "EMPTY"
+    )
 
 
 def _parse_concurrency_csv(raw: str) -> list[int]:
@@ -235,6 +269,10 @@ def run(
         float | None,
         typer.Option(min=0.0, help="Sampling temperature (default: 0.0)"),
     ] = None,
+    api_key: Annotated[
+        str | None,
+        typer.Option(help="Bearer token (defaults to VQB_API_KEY / OPENAI_API_KEY / EMPTY)"),
+    ] = None,
     out: Annotated[
         Path,
         typer.Option(help="Output JSON report path"),
@@ -291,6 +329,7 @@ def run(
         base_url=resolved_base_url,
         model=resolved_model,
         quantization=resolved_quant,
+        api_key=_default_api_key(api_key),
         prompts_path=resolved_prompts,
         concurrency_levels=levels,
         requests_per_level=resolved_reqs,
@@ -491,6 +530,10 @@ def bench(
     warmup: Annotated[int, typer.Option(min=0, help="Warmup requests before measurement")] = 2,
     max_tokens: Annotated[int, typer.Option(min=1, help="Max completion tokens")] = 192,
     temperature: Annotated[float, typer.Option(min=0.0, help="Sampling temperature")] = 0.0,
+    api_key: Annotated[
+        str | None,
+        typer.Option(help="Bearer token (defaults to VQB_API_KEY / OPENAI_API_KEY / EMPTY)"),
+    ] = None,
     out_dir: Annotated[
         Path,
         typer.Option(help="Directory for reports and charts"),
@@ -544,6 +587,7 @@ def bench(
             base_url=target_url,
             model=target_model,
             quantization=target_quant,
+            api_key=_default_api_key(api_key),
             prompts_path=prompts_path,
             concurrency_levels=levels,
             requests_per_level=requests_per_level,
@@ -614,10 +658,15 @@ def chat(
     ] = "You are a helpful, concise assistant.",
     max_tokens: Annotated[int, typer.Option(min=1, help="Max completion tokens")] = 512,
     temperature: Annotated[float, typer.Option(min=0.0, help="Sampling temperature")] = 0.7,
+    api_key: Annotated[
+        str | None,
+        typer.Option(help="Bearer token (defaults to VQB_API_KEY / OPENAI_API_KEY / EMPTY)"),
+    ] = None,
 ) -> None:
     """Interactive streaming chat against a local OpenAI-compatible server."""
     url = f"{base_url.rstrip('/')}/chat/completions"
-    headers = {"Authorization": "Bearer EMPTY", "Content-Type": "application/json"}
+    token = _default_api_key(api_key)
+    headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
 
     with httpx.Client(timeout=120.0) as client:
         resolved_model = _resolve_chat_model(client, base_url, model)
