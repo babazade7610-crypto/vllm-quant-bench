@@ -1,0 +1,27 @@
+# Virtual environments & tooling
+.venv/
+.tooling/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+
+# Caches & secrets
+.pytest_cache/
+.ruff_cache/
+.env
+.env.*
+
+# Model weights & large datasets
+*.safetensors
+*.gguf
+*.bin
+*.pt
+*.pth
+
+# Generated benchmark outputs
+results/*.json
+results/*.md
+!results/.gitkeep

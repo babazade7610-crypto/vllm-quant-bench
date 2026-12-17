@@ -1,0 +1,166 @@
+# Reproducible multi-tier benchmark profiles across CPU, Apple Silicon, and NVIDIA GPUs.
+# Run `vqb profiles` to see which profiles match your detected hardware.
+
+profiles:
+  ollama_cpu_qwen25_0_5b:
+    tier: cpu_only
+    engine: ollama
+    base_url: http://127.0.0.1:11434/v1
+    model: qwen2.5:0.5b
+    quantization: GGUF-Q4_K_M
+    prompts_path: configs/prompts.jsonl
+    num_ctx: 2048
+    num_parallel: 2
+    concurrency_levels: [1, 2]
+    requests_per_level: 8
+    warmup_requests: 1
+    max_tokens: 192
+    temperature: 0.0
+
+  ollama_cpu_qwen25_1_5b:
+    tier: cpu_only
+    engine: ollama
+    base_url: http://127.0.0.1:11434/v1
+    model: qwen2.5:1.5b
+    quantization: GGUF-Q4_K_M
+    prompts_path: configs/prompts.jsonl
+    num_ctx: 2048
+    num_parallel: 2
+    concurrency_levels: [1, 2]
+    requests_per_level: 8
+    warmup_requests: 1
+    max_tokens: 192
+    temperature: 0.0
+
+  ollama_mac_qwen25_3b:
+    tier: apple_silicon
+    engine: ollama
+    base_url: http://127.0.0.1:11434/v1
+    model: qwen2.5:3b
+    quantization: GGUF-Q4_K_M
+    prompts_path: configs/prompts.jsonl
+    num_ctx: 4096
+    num_parallel: 4
+    concurrency_levels: [1, 4]
+    requests_per_level: 12
+    warmup_requests: 2
+    max_tokens: 192
+    temperature: 0.0
+
+  ollama_mac_qwen25_7b:
+    tier: apple_silicon
+    engine: ollama
+    base_url: http://127.0.0.1:11434/v1
+    model: qwen2.5:7b
+    quantization: GGUF-Q4_K_M
+    prompts_path: configs/prompts.jsonl
+    num_ctx: 4096
+    num_parallel: 4
+    concurrency_levels: [1, 4]
+    requests_per_level: 12
+    warmup_requests: 2
+    max_tokens: 192
+    temperature: 0.0
+
+  vllm_qwen25_1_5b_awq:
+    tier: gpu_6gb
+    engine: vllm
+    base_url: http://127.0.0.1:8000/v1
+    model: Qwen/Qwen2.5-1.5B-Instruct-AWQ
+    quantization: AWQ-4bit
+    prompts_path: configs/prompts.jsonl
+    gpu_memory_utilization: 0.85
+    max_model_len: 2048
+    concurrency_levels: [1, 4, 8]
+    requests_per_level: 16
+    warmup_requests: 2
+    max_tokens: 192
+    temperature: 0.0
+
+  ollama_qwen25_1_5b_q4:
+    tier: gpu_6gb
+    engine: ollama
+    base_url: http://127.0.0.1:11434/v1
+    model: qwen2.5:1.5b
+    quantization: GGUF-Q4_K_M
+    prompts_path: configs/prompts.jsonl
+    num_ctx: 2048
+    num_parallel: 8
+    concurrency_levels: [1, 4, 8]
+    requests_per_level: 16
+    warmup_requests: 2
+    max_tokens: 192
+    temperature: 0.0
+
+  vllm_qwen25_3b_awq:
+    tier: gpu_8_12gb
+    engine: vllm
+    base_url: http://127.0.0.1:8000/v1
+    model: Qwen/Qwen2.5-3B-Instruct-AWQ
+    quantization: AWQ-4bit
+    prompts_path: configs/prompts.jsonl
+    gpu_memory_utilization: 0.88
+    max_model_len: 4096
+    concurrency_levels: [1, 4, 8]
+    requests_per_level: 16
+    warmup_requests: 2
+    max_tokens: 192
+    temperature: 0.0
+
+  ollama_qwen25_3b_q4:
+    tier: gpu_8_12gb
+    engine: ollama
+    base_url: http://127.0.0.1:11434/v1
+    model: qwen2.5:3b
+    quantization: GGUF-Q4_K_M
+    prompts_path: configs/prompts.jsonl
+    num_ctx: 4096
+    num_parallel: 8
+    concurrency_levels: [1, 4, 8]
+    requests_per_level: 16
+    warmup_requests: 2
+    max_tokens: 192
+    temperature: 0.0
+
+  vllm_16gb_qwen25_7b_awq:
+    tier: gpu_16_24gb
+    engine: vllm
+    base_url: http://127.0.0.1:8000/v1
+    model: Qwen/Qwen2.5-7B-Instruct-AWQ
+    quantization: AWQ-4bit
+    prompts_path: configs/prompts.jsonl
+    gpu_memory_utilization: 0.90
+    max_model_len: 4096
+    concurrency_levels: [1, 4, 8, 16]
+    requests_per_level: 16
+    warmup_requests: 2
+    max_tokens: 192
+    temperature: 0.0
+
+  ollama_16gb_qwen25_7b_q4:
+    tier: gpu_16_24gb
+    engine: ollama
+    base_url: http://127.0.0.1:11434/v1
+    model: qwen2.5:7b
+    quantization: GGUF-Q4_K_M
+    prompts_path: configs/prompts.jsonl
+    num_ctx: 4096
+    num_parallel: 16
+    concurrency_levels: [1, 4, 8, 16]
+    requests_per_level: 16
+    warmup_requests: 2
+    max_tokens: 192
+    temperature: 0.0
+
+  llamacpp_local:
+    tier: any
+    engine: llamacpp
+    base_url: http://127.0.0.1:8080/v1
+    model: local-gguf
+    quantization: GGUF-Q4_K_M
+    prompts_path: configs/prompts.jsonl
+    concurrency_levels: [1, 4]
+    requests_per_level: 12
+    warmup_requests: 2
+    max_tokens: 192
+    temperature: 0.0
