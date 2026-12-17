@@ -5,10 +5,22 @@ build-backend = "hatchling.build"
 [project]
 name = "vllm-quant-bench"
 version = "0.1.0"
-description = "Consumer-GPU benchmark suite comparing vLLM vs llama.cpp / Ollama across concurrency, TTFT, TPOT, throughput, and VRAM."
+description = "Cross-platform LLM serving benchmark suite comparing vLLM vs Ollama / llama.cpp across concurrency, TTFT, TPOT, throughput, deterministic quality gates, and VRAM."
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.11,<3.14"
+keywords = [
+    "vllm",
+    "ollama",
+    "llama-cpp",
+    "llm-benchmark",
+    "quantization",
+    "awq",
+    "gguf",
+    "ttft",
+    "tpot",
+    "local-llm",
+]
 dependencies = [
     "httpx>=0.27",
     "matplotlib>=3.9",
@@ -32,6 +44,11 @@ dev = [
 
 [project.scripts]
 vqb = "vllm_quant_bench.cli:app"
+
+[project.urls]
+Homepage = "https://github.com/babazade7610-crypto/vllm-quant-bench"
+Repository = "https://github.com/babazade7610-crypto/vllm-quant-bench"
+Issues = "https://github.com/babazade7610-crypto/vllm-quant-bench/issues"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/vllm_quant_bench"]

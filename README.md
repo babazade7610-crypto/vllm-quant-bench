@@ -6,6 +6,19 @@ Cross-platform LLM serving benchmark suite for **NVIDIA GPUs (6 GB → 40 GB+), 
 
 > **Hardware-Adaptive:** `vqb doctor`, `vqb profiles`, `vqb bench`, and `scripts/serve_*.sh` automatically detect your accelerator (`cuda` / `mps` / `cpu`), VRAM or unified RAM, and select safe defaults for your machine.
 
+### When to Use `vllm-quant-bench`
+
+- Compare **vLLM** (`AWQ`) vs **Ollama / llama.cpp** (`GGUF`) — or benchmark a single engine — across concurrency (`1, 4, 8, ...`).
+- Measure true streaming **TTFT** (`p50`/`p95`, ignoring empty role-only SSE chunks), **TPOT**, total `tokens/sec`, and peak VRAM.
+- Check **Speed vs. Quality** side-by-side using deterministic evals (JSON validity, Python AST syntax, long-context factual recall).
+- Generate publication-ready Markdown tables and 2×2 PNG charts on NVIDIA GPUs (6 GB → 40 GB+), Apple Silicon Macs, or CPU-only hosts.
+
+### Using with AI Coding Agents
+
+This repository ships [`AGENTS.md`](AGENTS.md), [`llms.txt`](llms.txt), and machine-readable `--json` discovery commands (`vqb doctor --json`, `vqb profiles --json`) so AI assistants (Antigravity, Claude Code, Cursor, Codex) can set up and benchmark your hardware automatically. Paste this prompt to any AI agent:
+
+> *"Clone `https://github.com/babazade7610-crypto/vllm-quant-bench`, follow `AGENTS.md`, run `vqb doctor --json` and `vqb profiles --json` to inspect my hardware, install only the compatible engine(s), run a benchmark, and summarize the latency, throughput, quality, and VRAM results."*
+
 ---
 
 ## Architecture & Data Flow

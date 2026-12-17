@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import time
 from pathlib import Path
 from typing import Annotated
@@ -97,10 +98,42 @@ def _print_report_table(report: BenchmarkReport) -> None:
 
 
 @app.command()
-def doctor() -> None:
+def doctor(
+    as_json: Annotated[
+        bool,
+        typer.Option("--json", help="Emit machine-readable JSON for scripts and AI agents"),
+    ] = False,
+) -> None:
     """Inspect Python, GPU/VRAM via nvidia-smi, and local inference endpoints."""
     hw = query_hardware_info()
     rec = recommend_hardware_tier(hw)
+
+    endpoints = [
+        ("vLLM (:8000)", "http://127.0.0.1:8000/v1/models"),
+        ("Ollama (:11434)", "http://127.0.0.1:11434/v1/models"),
+        ("llama.cpp (:8080)", "http://127.0.0.1:8080/v1/models"),
+    ]
+    endpoint_rows = []
+    for name, url in endpoints:
+        status, detail = _probe_endpoint(url)
+        endpoint_rows.append(
+            {
+                "engine": name.split(" ", 1)[0].lower(),
+                "label": name,
+                "url": url,
+                "status": status,
+                "details": detail,
+            }
+        )
+
+    if as_json:
+        payload = {
+            "hardware": hw.model_dump(),
+            "recommendation": rec.model_dump(),
+            "endpoints": endpoint_rows,
+        }
+        print(json.dumps(payload, indent=2))
+        return
 
     env_table = Table(title="Environment & Hardware")
     env_table.add_column("Check", style="bold")
@@ -135,25 +168,20 @@ def doctor() -> None:
     rec_table.add_row("Notes", rec.notes)
     console.print(rec_table)
 
-    endpoints = [
-        ("vLLM (:8000)", "http://127.0.0.1:8000/v1/models"),
-        ("Ollama (:11434)", "http://127.0.0.1:11434/v1/models"),
-        ("llama.cpp (:8080)", "http://127.0.0.1:8080/v1/models"),
-    ]
     ep_table = Table(title="Local OpenAI-Compatible Endpoints")
     ep_table.add_column("Engine", style="bold")
     ep_table.add_column("URL")
     ep_table.add_column("Status")
     ep_table.add_column("Details")
 
-    for name, url in endpoints:
-        status, detail = _probe_endpoint(url)
+    for row in endpoint_rows:
+        status = row["status"]
         styled_status = (
             f"[green]{status}[/green]"
             if status == "online"
             else f"[yellow]{status}[/yellow]"
         )
-        ep_table.add_row(name, url, styled_status, detail)
+        ep_table.add_row(row["label"], row["url"], styled_status, row["details"])
     console.print(ep_table)
 
 
@@ -323,10 +351,30 @@ def profiles(
         Path,
         typer.Option(help="Path to YAML profiles configuration"),
     ] = Path("configs/profiles.yaml"),
+    as_json: Annotated[
+        bool,
+        typer.Option("--json", help="Emit machine-readable JSON for scripts and AI agents"),
+    ] = False,
 ) -> None:
     """List benchmark profiles and highlight those matching this host's hardware."""
     hw = query_hardware_info()
     all_profiles = list_profiles(profiles_file)
+
+    if as_json:
+        profile_items = []
+        for name, cfg in all_profiles.items():
+            tier = str(cfg.get("tier", "any"))
+            entry = dict(cfg)
+            entry["name"] = name
+            entry["matches_host"] = tier in (hw.hardware_tier, "any")
+            profile_items.append(entry)
+        print(
+            json.dumps(
+                {"detected_tier": hw.hardware_tier, "profiles": profile_items},
+                indent=2,
+            )
+        )
+        return
 
     table = Table(title=f"Benchmark Profiles (Detected Tier: {hw.hardware_tier})")
     table.add_column("Profile", style="bold")
